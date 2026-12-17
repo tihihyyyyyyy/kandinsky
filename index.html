@@ -1,0 +1,129 @@
+import math
+import random
+import time
+import turtle
+
+W, H = 1100, 760
+BG = ["#efe8d6", "#e7ddc4", "#f3efe4", "#d9d4c3", "#c9d3d6"]
+PAL = ["#1d3f7a", "#d4301c", "#f2bd22", "#2f7d5c", "#7b4a9c", "#e88aa6", "#e26b1b", "#3aa3c9"]
+INK = "#15120f"
+
+screen = turtle.Screen()
+screen.setup(W, H)
+screen.title("Кандинський · генеративна композиція")
+screen.tracer(0)
+t = turtle.Turtle()
+t.hideturtle()
+t.speed(0)
+
+
+def go(x, y):
+    t.penup(); t.goto(x, y); t.pendown()
+
+
+def rot(px, py, cx, cy, a):
+    r = math.radians(a)
+    return (cx + px * math.cos(r) - py * math.sin(r), cy + px * math.sin(r) + py * math.cos(r))
+
+
+def poly(pts, fill, edge=None, w=1):
+    t.pensize(w); t.pencolor(edge or fill); t.fillcolor(fill)
+    go(*pts[0]); t.begin_fill()
+    for p in pts[1:]:
+        t.goto(p)
+    t.goto(pts[0]); t.end_fill()
+
+
+def disc(x, y, r, fill, edge=None, w=1):
+    t.pensize(w); t.pencolor(edge or fill); t.fillcolor(fill)
+    go(x, y - r); t.setheading(0); t.begin_fill(); t.circle(r); t.end_fill()
+
+
+def rings(x, y, r, cols):
+    """Концентричні кола, як у «Кількох колах»."""
+    for i, c in enumerate(cols):
+        disc(x, y, r * (1 - i / len(cols)), c, INK if i == 0 else None, 2)
+
+
+def triangle(x, y, s, a, fill, edge=INK):
+    pts = [rot(px, py, x, y, a) for px, py in [(-s, -s * .6), (s, -s * .6), (random.uniform(-s, s) * .5, s * 1.1)]]
+    poly(pts, fill, edge, 2)
+
+
+def line(x, y, length, a, w, col):
+    t.pensize(w); t.pencolor(col); go(x, y); t.setheading(a); t.forward(length)
+
+
+def arc(x, y, r, start, extent, w, col):
+    t.pensize(w); t.pencolor(col); go(x + r, y); t.setheading(start + 90); t.circle(r, extent)
+
+
+def checker(x, y, n, s, a, c1, c2):
+    for i in range(n):
+        for j in range(n):
+            ox, oy = (i - n / 2) * s, (j - n / 2) * s
+            sq = [rot(ox + dx, oy + dy, x, y, a) for dx, dy in [(0, 0), (s, 0), (s, s), (0, s)]]
+            poly(sq, c1 if (i + j) % 2 == 0 else c2, INK, 1)
+
+
+def zigzag(x, y, n, step, a, col):
+    t.pensize(3); t.pencolor(col); go(x, y)
+    for i in range(n):
+        t.setheading(a + (35 if i % 2 else -35)); t.forward(step)
+
+
+def spot():
+    return random.uniform(-W / 2 + 90, W / 2 - 90), random.uniform(-H / 2 + 90, H / 2 - 90)
+
+
+def compose(seed):
+    random.seed(seed)
+    t.clear()
+    screen.bgcolor(random.choice(BG))
+    # 1. Фон: шаховий фрагмент і великі кола
+    checker(*spot(), random.randint(4, 6), random.randint(22, 32), random.randint(-40, 40),
+            random.choice(PAL), "#f5f1e6")
+    for _ in range(random.randint(2, 3)):
+        x, y = spot(); cols = random.sample(PAL, random.randint(3, 5))
+        rings(x, y, random.randint(90, 175), cols)
+    for _ in range(random.randint(5, 9)):
+        x, y = spot(); disc(x, y, random.randint(8, 28), random.choice(PAL), INK, 2)
+    # 2. Трикутники та дуги
+    for _ in range(random.randint(3, 5)):
+        x, y = spot(); triangle(x, y, random.randint(35, 80), random.randint(0, 360), random.choice(PAL))
+    for _ in range(random.randint(2, 4)):
+        x, y = spot(); arc(x, y, random.randint(60, 150), random.randint(0, 360), random.randint(90, 200),
+                           random.randint(5, 12), random.choice(PAL + [INK]))
+    # 3. Графічний каркас: довгі прямі, віяло променів, зигзаги
+    for _ in range(random.randint(4, 7)):
+        x, y = spot(); line(x, y, random.randint(250, 650), random.randint(0, 180),
+                            random.choice([2, 3, 4, 6]), INK if random.random() < .75 else random.choice(PAL))
+    fx, fy = spot()
+    for k in range(random.randint(5, 9)):
+        line(fx, fy, random.randint(160, 330), random.randint(20, 70) + k * 6, 1, INK)
+    for _ in range(2):
+        x, y = spot(); zigzag(x, y, random.randint(6, 10), random.randint(24, 40), random.randint(0, 360), INK)
+    # 4. Дрібні акценти
+    for _ in range(random.randint(10, 18)):
+        x, y = spot(); disc(x, y, random.randint(2, 6), INK)
+    t.pencolor(INK)
+    go(-W / 2 + 24, -H / 2 + 18)
+    t.write(f"Композиція №{seed % 1000}", font=("Georgia", 11, "italic"))
+    screen.update()
+
+
+def new():
+    compose(int(time.time() * 1000) % 1_000_000)
+
+
+def save():
+    screen.getcanvas().postscript(file="kandinsky.eps")
+    print("Збережено: kandinsky.eps")
+
+
+screen.listen()
+screen.onkey(new, "space")
+screen.onkey(save, "s")
+screen.onkey(screen.bye, "q")
+new()
+screen.mainloop()
