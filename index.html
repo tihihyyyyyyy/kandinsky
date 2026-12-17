@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Кандинський · Інтерактивна генеративна виставка</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кінетична хромографія · Генеративна аудіо-візуальна лабораторія</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #f5f2eb;
-      --bg-card: #ffffff;
-      --ink: #161412;
-      --muted: #5c5852;
-      --border: #dcd6c8;
-      --accent: #d4301c;
-      --accent-blue: #1d3f7a;
-      --accent-yellow: #f2bd22;
+      --bg-app: #111110;
+      --bg-panel: #191918;
+      --border: #2c2c2a;
+      --text-main: #f2efe9;
+      --text-muted: #8c8982;
+      --accent: #ff4d29;
+      --accent-hover: #ff694a;
     }
 
     * {
@@ -23,25 +25,22 @@
     }
 
     body {
-      background-color: var(--bg-page);
-      color: var(--ink);
-      font-family: 'Georgia', serif;
-      line-height: 1.6;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
-    /* Шапка в стилі Баухаус */
     header {
-      border-bottom: 2px solid var(--ink);
-      padding: 24px 40px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      background: var(--bg-card);
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
     }
 
     .brand {
@@ -50,148 +49,179 @@
       gap: 14px;
     }
 
-    .bauhaus-logo {
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      position: relative;
     }
 
-    .shape-tri {
-      width: 0;
-      height: 0;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-bottom: 18px solid var(--accent-yellow);
-    }
-
-    .shape-sq {
-      width: 16px;
-      height: 16px;
-      background: var(--accent);
-    }
-
-    .shape-cir {
-      width: 17px;
-      height: 17px;
+    .brand-icon::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--text-main);
       border-radius: 50%;
-      background: var(--accent-blue);
     }
 
-    header h1 {
-      font-size: 22px;
-      font-weight: normal;
-      letter-spacing: 0.5px;
-    }
-
-    .subtitle {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 12px;
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--muted);
     }
 
-    /* Основний контейнер виставки */
+    .brand span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+    }
+
+    .header-status {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #00a878;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00a878;
+    }
+
     main {
-      max-width: 1360px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 36px 24px;
+      flex: 1;
       display: grid;
       grid-template-columns: 1fr 340px;
-      gap: 36px;
-      align-items: start;
-      flex: 1;
+      height: calc(100vh - 61px);
     }
 
-    @media (max-width: 980px) {
-      main {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Рама картини */
-    .artwork-stage {
-      background: var(--bg-card);
-      padding: 24px;
-      border: 1px solid var(--border);
-      box-shadow: 0 18px 40px rgba(22, 20, 18, 0.08);
+    .stage {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: radial-gradient(circle at center, #1d1d1b 0%, #0e0e0d 100%);
+      position: relative;
+      overflow: hidden;
     }
 
-    .canvas-wrapper {
-      width: 100%;
-      border: 10px solid #1e1b18;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
-      background: #efe8d6;
+    .canvas-frame {
+      position: relative;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
       overflow: hidden;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
     }
 
     canvas {
       display: block;
-      width: 100%;
+      max-width: 100%;
+      max-height: calc(100vh - 140px);
+      width: auto;
       height: auto;
+      cursor: pointer;
     }
 
-    .artwork-caption {
-      width: 100%;
-      margin-top: 16px;
+    .canvas-hint {
+      margin-top: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
+      gap: 20px;
     }
 
-    /* Бічна панель керування */
-    .sidebar {
+    kbd {
+      background: #252523;
+      border: 1px solid #3a3a37;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-family: 'Space Mono', monospace;
+      color: var(--text-main);
+    }
+
+    aside {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 24px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 22px;
-    }
-
-    .card h2 {
-      font-size: 16px;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      font-weight: normal;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-y: auto;
     }
 
     .control-group {
-      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .control-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    .control-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
     }
 
-    select, input[type="number"] {
-      width: 100%;
+    .palette-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .palette-btn {
+      background: #222220;
+      border: 1px solid var(--border);
+      color: var(--text-main);
       padding: 10px 12px;
-      border: 1px solid var(--ink);
-      background: var(--bg-page);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink);
-      outline: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .palette-btn:hover {
+      border-color: #555;
+      background: #282826;
+    }
+
+    .palette-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 77, 41, 0.08);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
     }
 
     .seed-row {
@@ -199,79 +229,126 @@
       gap: 8px;
     }
 
-    .btn {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: all 0.2s;
-      margin-bottom: 10px;
+    input[type="number"] {
+      flex: 1;
+      background: #121211;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 6px;
+      outline: none;
     }
 
-    .btn:hover {
-      background: var(--accent);
+    input[type="number"]:focus {
       border-color: var(--accent);
     }
 
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink);
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #222220;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
     }
 
-    .btn-secondary:hover {
-      background: var(--ink);
+    .toggle-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
       color: #fff;
     }
 
-    .btn-small {
-      width: auto;
-      margin-bottom: 0;
-      padding: 10px 14px;
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
     }
 
-    .checkbox-row {
+    .btn-secondary {
+      background: #252523;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #30302d;
+    }
+
+    .btn-audio {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-audio:hover {
+      border-color: #00a878;
+      color: #00a878;
+    }
+
+    .actions-stack {
+      margin-top: auto;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
-      font-size: 14px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .checkbox-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-
-    .manifesto p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .shortcuts {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--bg-page);
-      padding: 10px;
-      border-left: 3px solid var(--accent-blue);
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      font-size: 13px;
-      color: var(--muted);
+      padding-top: 16px;
       border-top: 1px solid var(--border);
-      background: var(--bg-card);
+    }
+
+    .telemetry-box {
+      background: #121211;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .telemetry-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      aside {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      canvas {
+        max-height: 65vh;
+      }
     }
   </style>
 </head>
@@ -279,365 +356,60 @@
 
   <header>
     <div class="brand">
-      <div class="bauhaus-logo" aria-hidden="true">
-        <div class="shape-tri"></div>
-        <div class="shape-sq"></div>
-        <div class="shape-cir"></div>
-      </div>
-      <div>
-        <h1>Кандинський · Генеративна студія</h1>
-        <div class="subtitle">Алгоритмічний абстракціонізм у браузері</div>
-      </div>
+      <div class="brand-icon"></div>
+      <h1>Кінетична хромографія</h1>
+      <span>OPTICAL SOUND LAB // v2.4</span>
     </div>
-    <div class="subtitle">Колекція № 2026 · HTML5 Canvas</div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      <span>MULTIPLY BLEND ENGINE</span>
+    </div>
   </header>
 
   <main>
-    <!-- Полотно -->
-    <section class="artwork-stage">
-      <div class="canvas-wrapper">
-        <canvas id="art" width="1100" height="760"></canvas>
+    <section class="stage">
+      <div class="canvas-frame">
+        <canvas id="artCanvas" width="1100" height="760" title="Клікніть, щоб згенерувати нову композицію"></canvas>
       </div>
-      <div class="artwork-caption">
-        <span id="captionTitle"><em>Без назви (Композиція)</em></span>
-        <span id="captionMeta">1100 × 760 px · Цифрова графіка</span>
+      <div class="canvas-hint">
+        <span><kbd>Space</kbd> Нова генерація</span>
+        <span><kbd>A</kbd> Прослухати тон</span>
+        <span><kbd>S</kbd> Завантажити PNG</span>
       </div>
     </section>
 
-    <!-- Панель керування -->
-    <aside class="sidebar">
-      <div class="card">
-        <h2>Майстерня</h2>
-
-        <button class="btn" onclick="generateRandom()">Створити нову картину</button>
-        <button class="btn btn-secondary" onclick="saveImage()">Завантажити полотно (PNG)</button>
-
-        <div class="control-group" style="margin-top: 16px;">
-          <label for="paletteSelect">Колірна палітра:</label>
-          <select id="paletteSelect" onchange="regenerateCurrent()">
-            <option value="classic">Баухаус Класика (Оригінал)</option>
-            <option value="pastel">Акварель та Пастель</option>
-            <option value="bauhaus">Суворий Супрематизм</option>
-          </select>
+    <aside>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Хроматична палітра</span>
         </div>
-
-        <div class="control-group">
-          <label for="seedInput">Номер композиції (Seed):</label>
-          <div class="seed-row">
-            <input type="number" id="seedInput" min="1" max="999999" placeholder="Напр. 427">
-            <button class="btn btn-secondary btn-small" onclick="generateFromInput()">OK</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="animateToggle">
-            <span>Плавне малювання крок за кроком</span>
-          </label>
-        </div>
-
-        <div class="shortcuts">
-          <strong>Гарячі клавіші:</strong><br>
-          [Пробіл] — нова композиція<br>
-          [S] — зберегти зображення у PNG
-        </div>
-      </div>
-
-      <div class="card manifesto">
-        <h2>Про ідею</h2>
-        <p>
-          Кожна картина створюється математично в реальному часі на основі теорії форми та кольору Василя Кандинського: точка, лінія, площина та концентричні кола.
-        </p>
-        <p>
-          Введіть будь-який номер композиції, щоб відтворити конкретний твір або поділитися ним з друзями.
-        </p>
-      </div>
-    </aside>
-  </main>
-
-  <footer>
-    Алгоритмічне мистецтво · Створено на HTML5 & JavaScript для GitHub Pages
-  </footer>
-
-  <script>
-    const canvas = document.getElementById('art');
-    const ctx = canvas.getContext('2d');
-    const W = 1100;
-    const H = 760;
-
-    const PALETTES = {
-      classic: {
-        bg: ["#efe8d6", "#e7ddc4", "#f3efe4", "#d9d4c3", "#c9d3d6"],
-        pal: ["#1d3f7a", "#d4301c", "#f2bd22", "#2f7d5c", "#7b4a9c", "#e88aa6", "#e26b1b", "#3aa3c9"],
-        ink: "#15120f"
-      },
-      pastel: {
-        bg: ["#f7f3eb", "#ede6d8", "#e6eceb", "#f2e8e4"],
-        pal: ["#5b84b1", "#fc766a", "#f3c65f", "#6b9e78", "#9b72aa", "#e5989b", "#64a6bd"],
-        ink: "#231f20"
-      },
-      bauhaus: {
-        bg: ["#f4f1ea", "#e8e3d5", "#ded9cc"],
-        pal: ["#d62828", "#003049", "#f77f00", "#fcbf49", "#2b2d42"],
-        ink: "#111111"
-      }
-    };
-
-    let currentSeed = 101;
-    let animationTimers = [];
-
-    // Генератор псевдовипадкових чисел (Mulberry32)
-    let rand = Math.random;
-    function setSeed(seed) {
-      let a = seed >>> 0;
-      rand = function() {
-        let t = a += 0x6D2B79F5;
-        t = Math.imul(t ^ t >>> 15, t | 1);
-        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
-      };
-    }
-
-    const uniform = (min, max) => rand() * (max - min) + min;
-const randint = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
-const choice = (arr) => arr[Math.floor(rand() * arr.length)];
-function sample(arr, k) {
-const copy = [...arr];
-for (let i = copy.length - 1; i > 0; i--) {
-const j = Math.floor(rand() * (i + 1));
-[copy[i], copy[j]] = [copy[j], copy[i]];
-}
-return copy.slice(0, k);
-}
-const toScreenX = (x) => W / 2 + x;
-const toScreenY = (y) => H / 2 - y;
-function rot(px, py, cx, cy, a) {
-const r = a * Math.PI / 180;
-return [
-cx + px * Math.cos(r) - py * Math.sin(r),
-cy + px * Math.sin(r) + py * Math.cos(r)
-];
-}
-function poly(pts, fill, edge = null, w = 1) {
-ctx.beginPath();
-ctx.moveTo(toScreenX(pts[0][0]), toScreenY(pts[0][1]));
-for (let i = 1; i < pts.length; i++) {
-ctx.lineTo(toScreenX(pts[i][0]), toScreenY(pts[i][1]));
-}
-ctx.closePath();
-ctx.fillStyle = fill;
-ctx.fill();
-if (w > 0) {
-ctx.lineWidth = w;
-ctx.strokeStyle = edge || fill;
-ctx.stroke();
-}
-}
-function disc(x, y, r, fill, edge = null, w = 1) {
-ctx.beginPath();
-ctx.arc(toScreenX(x), toScreenY(y), r, 0, Math.PI * 2);
-ctx.fillStyle = fill;
-ctx.fill();
-if (w > 0) {
-ctx.lineWidth = w;
-ctx.strokeStyle = edge || fill;
-ctx.stroke();
-}
-}
-function rings(x, y, r, cols, ink) {
-cols.forEach((c, i) => {
-disc(x, y, r * (1 - i / cols.length), c, i === 0 ? ink : null, 2);
-});
-}
-function triangle(x, y, s, a, fill, edge) {
-const rawPts = [
-[-s, -s * 0.6],
-[s, -s * 0.6],
-[uniform(-s, s) * 0.5, s * 1.1]
-];
-const pts = rawPts.map(([px, py]) => rot(px, py, x, y, a));
-poly(pts, fill, edge, 2);
-}
-function line(x, y, length, a, w, col) {
-const rad = a * Math.PI / 180;
-const x2 = x + length * Math.cos(rad);
-const y2 = y + length * Math.sin(rad);
-ctx.beginPath();
-ctx.moveTo(toScreenX(x), toScreenY(y));
-ctx.lineTo(toScreenX(x2), toScreenY(y2));
-ctx.lineWidth = w;
-ctx.strokeStyle = col;
-ctx.lineCap = "butt";
-ctx.stroke();
-}
-function arc(x, y, r, start, extent, w, col) {
-const startRad = -start * Math.PI / 180;
-const endRad = -(start + extent) * Math.PI / 180;
-ctx.beginPath();
-ctx.arc(toScreenX(x), toScreenY(y), r, startRad, endRad, extent > 0);
-ctx.lineWidth = w;
-ctx.strokeStyle = col;
-ctx.stroke();
-}
-function checker(x, y, n, s, a, c1, c2, ink) {
-for (let i = 0; i < n; i++) {
-for (let j = 0; j < n; j++) {
-const ox = (i - n / 2) * s;
-const oy = (j - n / 2) * s;
-const corners = [[0, 0], [s, 0], [s, s], [0, s]];
-const sq = corners.map(([dx, dy]) => rot(ox + dx, oy + dy, x, y, a));
-poly(sq, (i + j) % 2 === 0 ? c1 : c2, ink, 1);
-}
-}
-}
-function zigzag(x, y, n, step, a, col) {
-let cx = x;
-let cy = y;
-ctx.beginPath();
-ctx.moveTo(toScreenX(cx), toScreenY(cy));
-for (let i = 0; i < n; i++) {
-const heading = a + (i % 2 !== 0 ? 35 : -35);
-const rad = heading * Math.PI / 180;
-cx += step * Math.cos(rad);
-cy += step * Math.sin(rad);
-ctx.lineTo(toScreenX(cx), toScreenY(cy));
-}
-ctx.lineWidth = 3;
-ctx.strokeStyle = col;
-ctx.lineJoin = "miter";
-ctx.stroke();
-}
-const spot = () => [uniform(-W / 2 + 90, W / 2 - 90), uniform(-H / 2 + 90, H / 2 - 90)];
-function clearAnimations() {
-animationTimers.forEach(id => clearTimeout(id));
-animationTimers = [];
-}
-function compose(seed) {
-clearAnimations();
-currentSeed = seed;
-document.getElementById('seedInput').value = seed;
-const themeKey = document.getElementById('paletteSelect').value;
-const theme = PALETTES[themeKey];
-const BG = theme.bg;
-const PAL = theme.pal;
-const INK = theme.ink;
-const animate = document.getElementById('animateToggle').checked;
-setSeed(seed);
-// Збираємо чергу кроків малювання (щоб підтримувати як миттєвий рендер, так і анімацію)
-const steps = [];
-const bgColor = choice(BG);
-steps.push(() => {
-ctx.clearRect(0, 0, W, H);
-ctx.fillStyle = bgColor;
-ctx.fillRect(0, 0, W, H);
-});
-// 1. Шаховий фрагмент
-const [cx, cy] = spot();
-const chN = randint(4, 6), chS = randint(22, 32), chA = randint(-40, 40), chC = choice(PAL);
-steps.push(() => checker(cx, cy, chN, chS, chA, chC, "#f5f1e6", INK));
-// Великі концентричні кола
-const ringCount = randint(2, 3);
-for (let i = 0; i < ringCount; i++) {
-const [x, y] = spot();
-const cols = sample(PAL, randint(3, 5));
-const r = randint(90, 175);
-steps.push(() => rings(x, y, r, cols, INK));
-}
-// Середні диски
-const discCount = randint(5, 9);
-for (let i = 0; i < discCount; i++) {
-const [x, y] = spot();
-const r = randint(8, 28);
-const col = choice(PAL);
-steps.push(() => disc(x, y, r, col, INK, 2));
-}
-// 2. Трикутники та дуги
-const triCount = randint(3, 5);
-for (let i = 0; i < triCount; i++) {
-const [x, y] = spot();
-const s = randint(35, 80), a = randint(0, 360), col = choice(PAL);
-steps.push(() => triangle(x, y, s, a, col, INK));
-}
-const arcCount = randint(2, 4);
-const arcPalette = [...PAL, INK];
-for (let i = 0; i < arcCount; i++) {
-const [x, y] = spot();
-const r = randint(60, 150), st = randint(0, 360), ex = randint(90, 200), w = randint(5, 12), col = choice(arcPalette);
-steps.push(() => arc(x, y, r, st, ex, w, col));
-}
-// 3. Графічний каркас
-const lineCount = randint(4, 7);
-for (let i = 0; i < lineCount; i++) {
-const [x, y] = spot();
-const len = randint(250, 650), a = randint(0, 180), w = choice([2, 3, 4, 6]);
-const col = rand() < 0.75 ? INK : choice(PAL);
-steps.push(() => line(x, y, len, a, w, col));
-}
-const [fx, fy] = spot();
-const fanCount = randint(5, 9);
-for (let k = 0; k < fanCount; k++) {
-const len = randint(160, 330), a = randint(20, 70) + k * 6;
-steps.push(() => line(fx, fy, len, a, 1, INK));
-}
-for (let i = 0; i < 2; i++) {
-const [x, y] = spot();
-const n = randint(6, 10), st = randint(24, 40), a = randint(0, 360);
-steps.push(() => zigzag(x, y, n, st, a, INK));
-}
-// 4. Дрібні акценти
-const dotCount = randint(10, 18);
-for (let i = 0; i < dotCount; i++) {
-const [x, y] = spot();
-const r = randint(2, 6);
-steps.push(() => disc(x, y, r, INK));
-}
-// Підпис на полотні
-steps.push(() => {
-ctx.fillStyle = INK;
-ctx.font = "italic 15px Georgia, serif";
-ctx.fillText(Композиція №${seed}, 24, H - 18);
-});
-// Оновлюємо підпис під рамою
-document.getElementById('captionTitle').innerHTML = <em>Композиція №${seed}</em>;
-// Виконання кроків
-if (!animate) {
-steps.forEach(fn => fn());
-} else {
-steps.forEach((fn, idx) => {
-const timer = setTimeout(fn, idx * 45);
-animationTimers.push(timer);
-});
-}
-}
-function generateRandom() {
-const seed = Math.floor(Math.random() * 999999) + 1;
-compose(seed);
-}
-function regenerateCurrent() {
-compose(currentSeed);
-}
-function generateFromInput() {
-const val = parseInt(document.getElementById('seedInput').value, 10);
-if (!isNaN(val) && val > 0) {
-compose(val);
-} else {
-generateRandom();
-}
-}
-function saveImage() {
-const link = document.createElement('a');
-link.download = kandinsky-composition-${currentSeed}.png;
-link.href = canvas.toDataURL('image/png');
-link.click();
-}
-window.addEventListener('keydown', (e) => {
-if (document.activeElement.tagName === 'INPUT') return;
-if (e.code === 'Space') {
-e.preventDefault();
-generateRandom();
-} else if (e.key.toLowerCase() === 's') {
-saveImage();
-}
-});
-// Запуск першої композиції
-generateRandom();
+        <div class="palette-list" id="paletteList">
+          <button class="palette-btn active" data-index="-1">
+            <span>Випадкова (Авто)</span>
+            <div class="swatches">
+              <div class="swatch" style="background:#ff4d29"></div>
+              <div class="swatch" style="background:#0066ff"></div>
+              <div class="swatch" style="background:#ffb800"></div>
+            </div>
+          </button>
+          <button class="palette-btn" data-index="0">
+            <span>Баухаус Неон</span>
+            <div class="swatches">
+              <div class="swatch" style="background:#ff4d29"></div>
+              <div class="swatch" style="background:#0066ff"></div>
+              <div class="swatch" style="background:#ffb800"></div>
+              <div class="swatch" style="background:#00a878"></div>
+            </div>
+          </button>
+          <button class="palette-btn" data-index="1">
+            <span>Японський вініл</span>
+            <div class="swatches">
+              <div class="swatch" style="background:#e63946"></div>
+              <div class="swatch" style="background:#1d3557"></div>
+              <div class="swatch" style="background:#457b9d"></div>
+              <div class="swatch" style="background:#f4a261"></div>
+            </div>
+          </button>
+          <button class="palette-btn" data-index="2">
+            <span>Сонячне затемнення</span>
+            <div class="swatches">
