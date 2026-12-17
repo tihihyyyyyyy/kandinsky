@@ -3,413 +3,890 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Кінетична хромографія · Генеративна аудіо-візуальна лабораторія</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>Кінетична хромографія · Генеративний арт</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* Загальні налаштування типографіки та фону арт-студії */
     :root {
-      --bg-app: #111110;
-      --bg-panel: #191918;
-      --border: #2c2c2a;
-      --text-main: #f2efe9;
-      --text-muted: #8c8982;
-      --accent: #ff4d29;
-      --accent-hover: #ff694a;
+      color-scheme: dark;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      font-family: 'Space Grotesk', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #111110;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #f4f0e6;
     }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 32px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-panel);
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .brand-icon::after {
-      content: '';
-      width: 8px;
-      height: 8px;
-      background: var(--text-main);
-      border-radius: 50%;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .brand span {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      border-left: 1px solid var(--border);
-      padding-left: 14px;
-    }
-
-    .header-status {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      background: #00a878;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #00a878;
-    }
-
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      height: calc(100vh - 61px);
-    }
-
-    .stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      background: radial-gradient(circle at center, #1d1d1b 0%, #0e0e0d 100%);
-      position: relative;
-      overflow: hidden;
-    }
-
+    /* Плавна рамка-паспарту для полотна */
     .canvas-frame {
-      position: relative;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      border-radius: 4px;
-      overflow: hidden;
-      max-width: 100%;
-      max-height: 100%;
-      display: flex;
+      box-shadow:
+        0 30px 70px -20px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
     }
-
-    canvas {
-      display: block;
-      max-width: 100%;
-      max-height: calc(100vh - 140px);
-      width: auto;
-      height: auto;
-      cursor: pointer;
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .canvas-hint {
-      margin-top: 14px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: flex;
-      gap: 20px;
+    ::-webkit-scrollbar-track {
+      background: #141413;
     }
-
-    kbd {
-      background: #252523;
-      border: 1px solid #3a3a37;
-      border-radius: 3px;
-      padding: 1px 6px;
-      font-family: 'Space Mono', monospace;
-      color: var(--text-main);
+    ::-webkit-scrollbar-thumb {
+      background: #333330;
+      border-radius: 9999px;
     }
-
-    aside {
-      background: var(--bg-panel);
-      border-left: 1px solid var(--border);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      overflow-y: auto;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .control-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .palette-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .palette-btn {
-      background: #222220;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.88rem;
-      transition: all 0.15s ease;
-    }
-
-    .palette-btn:hover {
-      border-color: #555;
-      background: #282826;
-    }
-
-    .palette-btn.active {
-      border-color: var(--accent);
-      background: rgba(255, 77, 41, 0.08);
-    }
-
-    .swatches {
-      display: flex;
-      gap: 4px;
-    }
-
-    .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-
-    .seed-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    input[type="number"] {
-      flex: 1;
-      background: #121211;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.9rem;
-      padding: 10px 12px;
-      border-radius: 6px;
-      outline: none;
-    }
-
-    input[type="number"]:focus {
-      border-color: var(--accent);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #222220;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .toggle-row input {
-      accent-color: var(--accent);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    .btn {
-      padding: 12px 16px;
-      border-radius: 6px;
-      border: none;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: #252523;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #30302d;
-    }
-
-    .btn-audio {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-audio:hover {
-      border-color: #00a878;
-      color: #00a878;
-    }
-
-    .actions-stack {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .telemetry-box {
-      background: #121211;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.78rem;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .telemetry-item span {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.68rem;
-    }
-
-    @media (max-width: 960px) {
-      main {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
-      aside {
-        border-left: none;
-        border-top: 1px solid var(--border);
-      }
-      canvas {
-        max-height: 65vh;
-      }
+    /* Тост-сповіщення */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ff4d29] selection:text-white">
 
-  <header>
-    <div class="brand">
-      <div class="brand-icon"></div>
-      <h1>Кінетична хромографія</h1>
-      <span>OPTICAL SOUND LAB // v2.4</span>
+
+  <!-- Верхній хедер галерейного інтерфейсу -->
+  <header class="w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2.5 mb-1">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ff4d29] animate-pulse"></span>
+        <span class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-neutral-400">
+          Генеративна лабораторія · Шовкографія
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#f4f0e6]">
+        Кінетична хромографія
+      </h1>
     </div>
-    <div class="header-status">
-      <div class="status-dot"></div>
-      <span>MULTIPLY BLEND ENGINE</span>
+
+
+    <div class="flex items-center gap-3 text-xs font-mono-tech text-neutral-400">
+      <span id="statusPalette" class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-neutral-200">
+        Палітра: —
+      </span>
+      <span id="statusFreq" class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-neutral-200">
+        FREQ // — Hz
+      </span>
     </div>
   </header>
 
-  <main>
-    <section class="stage">
-      <div class="canvas-frame">
-        <canvas id="artCanvas" width="1100" height="760" title="Клікніть, щоб згенерувати нову композицію"></canvas>
-      </div>
-      <div class="canvas-hint">
-        <span><kbd>Space</kbd> Нова генерація</span>
-        <span><kbd>A</kbd> Прослухати тон</span>
-        <span><kbd>S</kbd> Завантажити PNG</span>
+
+  <!-- Основна робоча зона: полотно + панель керування -->
+  <main class="w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex-1 flex flex-col gap-5">
+
+
+    <!-- Контейнер полотна (зберігає пропорцію 1100:760) -->
+    <section class="w-full flex justify-center">
+      <div class="canvas-frame relative w-full max-w-[1100px] rounded-xl overflow-hidden bg-[#f4f0e6] p-1.5 sm:p-2 transition-colors duration-300" id="canvasWrapper">
+        <div class="relative w-full aspect-[1100/760] rounded-lg overflow-hidden">
+          <canvas id="artCanvas" class="w-full h-full block cursor-crosshair" title="Клікніть або натисніть Space для нового арту"></canvas>
+        </div>
       </div>
     </section>
 
-    <aside>
-      <div class="control-group">
-        <div class="control-label">
-          <span>Хроматична палітра</span>
+
+    <!-- Панель керування -->
+    <section class="w-full max-w-[1100px] mx-auto rounded-2xl bg-[#181817]/90 backdrop-blur-md border border-white/10 p-4 sm:p-5 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+
+        <!-- Кнопки дій -->
+        <div class="lg:col-span-4 flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnNewArt"
+            type="button"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f4f0e6] hover:bg-white text-[#141413] font-semibold text-sm transition active:scale-[0.98] shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Новий арт</span>
+            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono-tech rounded bg-black/10 text-[#141413]/70">Space</kbd>
+          </button>
+
+
+          <button
+            id="btnSavePng"
+            type="button"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[#f4f0e6] font-medium text-sm transition active:scale-[0.98] cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Зберегти PNG</span>
+            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono-tech rounded bg-white/10 text-neutral-300">S</kbd>
+          </button>
         </div>
-        <div class="palette-list" id="paletteList">
-          <button class="palette-btn active" data-index="-1">
-            <span>Випадкова (Авто)</span>
-            <div class="swatches">
-              <div class="swatch" style="background:#ff4d29"></div>
-              <div class="swatch" style="background:#0066ff"></div>
-              <div class="swatch" style="background:#ffb800"></div>
-            </div>
+
+
+        <!-- Перемикач палітр -->
+        <div class="lg:col-span-5 flex flex-col gap-1.5">
+          <label class="text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400">
+            Палітра
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="paletteButtons">
+            <button data-palette="auto" type="button" class="pal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition cursor-pointer">
+              Авто
+            </button>
+            <button data-palette="0" type="button" class="pal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#ff4d29]"></span>
+              <span>Баухаус</span>
+            </button>
+            <button data-palette="1" type="button" class="pal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#1d3557]"></span>
+              <span>Вініл</span>
+            </button>
+            <button data-palette="2" type="button" class="pal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#f72585]"></span>
+              <span>Затемнення</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Жива анімація та Seed -->
+        <div class="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+          <!-- Поле Seed -->
+          <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mr-1">Seed</span>
+            <input
+              id="seedInput"
+              type="number"
+              class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-sm font-mono-tech text-[#f4f0e6] focus:outline-none focus:border-[#ff4d29] transition"
+              placeholder="123456"
+            />
+            <button
+              id="btnCopySeed"
+              type="button"
+              title="Скопіювати Seed"
+              class="p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white transition cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+
+
+          <!-- Перемикач «Жива анімація» -->
+          <button
+            id="btnToggleAnim"
+            type="button"
+            class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2">
+              <span id="animIndicator" class="w-2 h-2 rounded-full bg-neutral-500 transition-colors"></span>
+              <span>Жива анімація</span>
+            </span>
+            <span id="animStateLabel" class="font-mono-tech text-[10px] uppercase tracking-wider text-neutral-400">ВИМК</span>
           </button>
-          <button class="palette-btn" data-index="0">
-            <span>Баухаус Неон</span>
-            <div class="swatches">
-              <div class="swatch" style="background:#ff4d29"></div>
-              <div class="swatch" style="background:#0066ff"></div>
-              <div class="swatch" style="background:#ffb800"></div>
-              <div class="swatch" style="background:#00a878"></div>
-            </div>
-          </button>
-          <button class="palette-btn" data-index="1">
-            <span>Японський вініл</span>
-            <div class="swatches">
-              <div class="swatch" style="background:#e63946"></div>
-              <div class="swatch" style="background:#1d3557"></div>
-              <div class="swatch" style="background:#457b9d"></div>
-              <div class="swatch" style="background:#f4a261"></div>
-            </div>
-          </button>
-          <button class="palette-btn" data-index="2">
-            <span>Сонячне затемнення</span>
-            <div class="swatches">
+        </div>
+
+
+      </div>
+    </section>
+  </main>
+
+
+  <!-- Футер -->
+  <footer class="w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 font-mono-tech">
+    <span>HTML5 Canvas · Логічні координати 1100×760 · Retina DPR</span>
+    <span>Гарячі клавіші: Space (новий) · S (зберегти PNG)</span>
+  </footer>
+
+
+  <!-- Тост-сповіщення (заміна alert) -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#f4f0e6] text-[#141413] font-medium text-sm shadow-2xl opacity-0 pointer-events-none translate-y-2 z-50"
+  >
+    Повідомлення
+  </div>
+
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. КОНСТАНТИ ТА ПАЛІТРИ (1-в-1 з Python turtle скрипту)
+      // ============================================================
+      const LOGICAL_W = 1100;
+      const LOGICAL_H = 760;
+
+
+      const PALETTES = [
+        {
+          name: "Баухаус Неон",
+          bg: "#f4f0e6",
+          ink: "#141413",
+          colors: ["#ff4d29", "#0066ff", "#ffb800", "#00a878", "#8f39ff"],
+        },
+        {
+          name: "Японський вініл",
+          bg: "#eceae4",
+          ink: "#191b24",
+          colors: ["#e63946", "#1d3557", "#457b9d", "#f4a261", "#2a9d8f"],
+        },
+        {
+          name: "Сонячне затемнення",
+          bg: "#f7f3eb",
+          ink: "#1b1817",
+          colors: ["#d90429", "#ff9f1c", "#2ec4b6", "#3a0ca3", "#f72585"],
+        },
+      ];
+
+
+      // ============================================================
+      // 2. ДЕТЕРМІНОВАНИЙ PRNG (Mulberry32) ПО SEED
+      // ============================================================
+      class SeededRandom {
+        constructor(seed) {
+          this.state = seed >>> 0;
+        }
+        next() {
+          let t = (this.state += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        uniform(min, max) {
+          return min + this.next() * (max - min);
+        }
+        randint(min, max) {
+          return Math.floor(this.next() * (max - min + 1)) + min;
+        }
+        choice(arr) {
+          return arr[Math.floor(this.next() * arr.length)];
+        }
+      }
+
+
+      // ============================================================
+      // 3. РОБОТА З КОЛЬОРОМ (Multiply як у шовкографії)
+      // ============================================================
+      function hexToRgb(hexCol) {
+        const clean = hexCol.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16),
+        ];
+      }
+
+
+      function rgbToHex(r, g, b) {
+        const clamp = (c) => Math.max(0, Math.min(255, Math.round(c)));
+        return (
+          "#" +
+          [clamp(r), clamp(g), clamp(b)]
+            .map((v) => v.toString(16).padStart(2, "0"))
+            .join("")
+        );
+      }
+
+
+      function blendMultiply(col1, col2) {
+        const [r1, g1, b1] = hexToRgb(col1);
+        const [r2, g2, b2] = hexToRgb(col2);
+        return rgbToHex((r1 * r2) / 255, (g1 * g2) / 255, (b1 * b2) / 255);
+      }
+
+
+      // ============================================================
+      // 4. СТАН ДОДАТКУ
+      // ============================================================
+      const canvas = document.getElementById("artCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasWrapper = document.getElementById("canvasWrapper");
+      const seedInput = document.getElementById("seedInput");
+      const statusPalette = document.getElementById("statusPalette");
+      const statusFreq = document.getElementById("statusFreq");
+      const animIndicator = document.getElementById("animIndicator");
+      const animStateLabel = document.getElementById("animStateLabel");
+      const toastEl = document.getElementById("toast");
+
+
+      let currentSeed = Date.now() % 1000000;
+      let selectedPaletteMode = "auto"; // "auto" або "0" | "1" | "2"
+      let scene = null;
+      let isAnimating = false;
+      let animStartTime = performance.now();
+      let rafId = null;
+      let toastTimer = null;
+
+
+      // ============================================================
+      // 5. ГЕНЕРАЦІЯ СТРУКТУРИ КОМПОЗИЦІЇ ЗА SEED
+      // ============================================================
+      function buildScene(seed) {
+        const rng = new SeededRandom(seed);
+        const pal =
+          selectedPaletteMode === "auto"
+            ? rng.choice(PALETTES)
+            : PALETTES[Number(selectedPaletteMode)];
+
+
+        const bg = pal.bg;
+        const ink = pal.ink;
+        const colors = pal.colors;
+
+
+        // Фокус композиції (правило третин)
+        const focusX = rng.uniform(-LOGICAL_W * 0.22, LOGICAL_W * 0.22);
+        const focusY = rng.uniform(-LOGICAL_H * 0.22, LOGICAL_H * 0.22);
+
+
+        // 1. Кінетичні стрічки (2-3 шт.)
+        const ribbonCount = rng.randint(2, 3);
+        const ribbons = [];
+        for (let i = 0; i < ribbonCount; i++) {
+          ribbons.push({
+            x1: rng.uniform(-LOGICAL_W / 2 + 50, LOGICAL_W / 2 - 50),
+            y1: rng.uniform(-LOGICAL_H / 2 + 50, LOGICAL_H / 2 - 50),
+            x2: rng.uniform(-LOGICAL_W / 2 + 50, LOGICAL_W / 2 - 50),
+            y2: rng.uniform(-LOGICAL_H / 2 + 50, LOGICAL_H / 2 - 50),
+            count: rng.randint(5, 8),
+            spacing: rng.randint(5, 8),
+            color: rng.choice(colors),
+            phase: rng.uniform(0, Math.PI * 2),
+          });
+        }
+
+
+        // 2. Звукові резонансні кільця (3-6 шт.)
+        const ringCount = rng.randint(3, 6);
+        const rings = [];
+        for (let i = 0; i < ringCount; i++) {
+          rings.push({
+            cx: focusX + rng.uniform(-25, 25),
+            cy: focusY + rng.uniform(-25, 25),
+            baseR: 75 + i * rng.randint(32, 46),
+            amp: rng.uniform(6, 20),
+            freq: rng.randint(3, 8),
+            color: i % 2 === 0 ? ink : rng.choice(colors),
+            width: rng.uniform(1.2, 2.8),
+            rotSpeed: (i % 2 === 0 ? 1 : -1) * rng.uniform(0.18, 0.42),
+            phase: rng.uniform(0, Math.PI * 2),
+          });
+        }
+
+
+        // 3. Оптичні призми (5-8 шт.)
+        const prismCount = rng.randint(5, 8);
+        const prisms = [];
+        for (let i = 0; i < prismCount; i++) {
+          prisms.push({
+            x: rng.uniform(-LOGICAL_W / 2 + 140, LOGICAL_W / 2 - 140),
+            y: rng.uniform(-LOGICAL_H / 2 + 120, LOGICAL_H / 2 - 120),
+            size: rng.randint(45, 110),
+            angle: rng.randint(0, 360),
+            sides: rng.choice([3, 4, 5, 6]),
+            color: rng.choice(colors),
+            rotSpeed: rng.uniform(-0.12, 0.12),
+          });
+        }
+
+
+        // 4. Орбітальні точки (2-4 дуги)
+        const orbitalCount = rng.randint(2, 4);
+        const orbitals = [];
+        for (let i = 0; i < orbitalCount; i++) {
+          orbitals.push({
+            cx: focusX,
+            cy: focusY,
+            r: rng.randint(140, 300),
+            startDeg: rng.randint(0, 180),
+            endDeg: rng.randint(200, 340),
+            count: rng.randint(14, 24),
+            speed: (i % 2 === 0 ? 1 : -1) * rng.uniform(6, 14),
+          });
+        }
+
+
+        // 5. Акустичні штрих-коди / частотні шкали (2-3 шт.)
+        const scaleCount = rng.randint(2, 3);
+        const scales = [];
+        for (let i = 0; i < scaleCount; i++) {
+          const length = rng.randint(140, 260);
+          const bars = [];
+          let pos = 0;
+          while (pos < length) {
+            bars.push({
+              pos,
+              h: rng.randint(6, 34),
+              w: rng.choice([1, 2, 3]),
+              phase: rng.uniform(0, Math.PI * 2),
+            });
+            pos += rng.randint(6, 14);
+          }
+          scales.push({
+            x: rng.uniform(-LOGICAL_W / 2 + 120, LOGICAL_W / 2 - 240),
+            y: rng.uniform(-LOGICAL_H / 2 + 120, LOGICAL_H / 2 - 120),
+            angle: rng.choice([0, 45, 90, -45]),
+            bars,
+          });
+        }
+
+
+        // 6. Центральне ядро
+        const coreR = rng.randint(14, 24);
+        const innerR = rng.randint(4, 8);
+        const freqHz = (seed % 880) + 110;
+
+
+        return {
+          seed,
+          pal,
+          bg,
+          ink,
+          colors,
+          focusX,
+          focusY,
+          ribbons,
+          rings,
+          prisms,
+          orbitals,
+          scales,
+          coreR,
+          innerR,
+          freqHz,
+        };
+      }
+
+
+      // ============================================================
+      // 6. ФУНКЦІЇ МАЛЮВАННЯ НА CANVAS (з інверсією осі Y як у turtle)
+      // ============================================================
+      function toCanvasX(tx) {
+        return LOGICAL_W / 2 + tx;
+      }
+      function toCanvasY(ty) {
+        return LOGICAL_H / 2 - ty;
+      }
+
+
+      function drawGrid(ctx, bgCol) {
+        const gridCol = blendMultiply(bgCol, "#eaeaea");
+        ctx.save();
+        ctx.strokeStyle = gridCol;
+        ctx.lineWidth = 1;
+        const step = 40;
+        ctx.beginPath();
+        for (let x = -LOGICAL_W / 2; x < LOGICAL_W / 2; x += step) {
+          const cx = toCanvasX(x);
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, LOGICAL_H);
+        }
+        for (let y = -LOGICAL_H / 2; y < LOGICAL_H / 2; y += step) {
+          const cy = toCanvasY(y);
+          ctx.moveTo(0, cy);
+          ctx.lineTo(LOGICAL_W, cy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+
+      function drawRibbon(ctx, r, t) {
+        const dx = r.x2 - r.x1;
+        const dy = r.y2 - r.y1;
+        const len = Math.hypot(dx, dy);
+        if (len === 0) return;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const breath = t > 0 ? Math.sin(t * 1.1 + r.phase) * 0.6 : 0;
+
+
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.lineCap = "butt";
+        for (let i = 0; i < r.count; i++) {
+          const offset = (i - r.count / 2) * (r.spacing + breath);
+          ctx.lineWidth = Math.max(1, 4 - i * 0.45);
+          ctx.beginPath();
+          ctx.moveTo(
+            toCanvasX(r.x1 + nx * offset),
+            toCanvasY(r.y1 + ny * offset)
+          );
+          ctx.lineTo(
+            toCanvasX(r.x2 + nx * offset),
+            toCanvasY(r.y2 + ny * offset)
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+
+      function drawSoundWaveRing(ctx, ring, t) {
+        const steps = 180;
+        const phaseShift = t * ring.rotSpeed;
+        const ampMod = t > 0 ? 1 + Math.sin(t * 1.5 + ring.phase) * 0.25 : 1;
+
+
+        ctx.save();
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = ring.width;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const angle = (i * Math.PI * 2) / steps;
+          const r =
+            ring.baseR +
+            Math.sin((angle + phaseShift) * ring.freq) *
+              (ring.amp * ampMod) *
+              Math.cos((angle + phaseShift * 0.6) * 2);
+          const x = ring.cx + Math.cos(angle) * r;
+          const y = ring.cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(toCanvasX(x), toCanvasY(y));
+          else ctx.lineTo(toCanvasX(x), toCanvasY(y));
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+
+      function drawGlassPrism(ctx, p, ink, bgCol, t) {
+        const radOffset = ((p.angle + t * p.rotSpeed * 18) * Math.PI) / 180;
+        const pts = [];
+        for (let i = 0; i < p.sides; i++) {
+          const a = radOffset + (i * Math.PI * 2) / p.sides;
+          pts.push({
+            x: p.x + Math.cos(a) * p.size,
+            y: p.y + Math.sin(a) * p.size,
+          });
+        }
+
+
+        // Імітація накладання фарб Multiply
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(toCanvasX(pt.x), toCanvasY(pt.y));
+          else ctx.lineTo(toCanvasX(pt.x), toCanvasY(pt.y));
+        });
+        ctx.closePath();
+
+
+        // Режим multiply для справжнього ефекту шовкографії поверх сітки та кілець
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = blendMultiply(p.color, bgCol);
+        ctx.fill();
+
+
+        // Чіткий контур чорнилом
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+
+      function drawOrbitalDots(ctx, orb, ink, t) {
+        const shift = t * orb.speed;
+        ctx.save();
+        ctx.fillStyle = ink;
+        for (let i = 0; i < orb.count; i++) {
+          const ratio = i / Math.max(1, orb.count - 1);
+          const deg =
+            orb.startDeg + ratio * (orb.endDeg - orb.startDeg) + shift;
+          const a = (deg * Math.PI) / 180;
+          const dotR = 2 + Math.sin(ratio * Math.PI) * 5;
+          const px = orb.cx + Math.cos(a) * orb.r;
+          const py = orb.cy + Math.sin(a) * orb.r;
+          ctx.beginPath();
+          ctx.arc(toCanvasX(px), toCanvasY(py), dotR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+
+      function drawFrequencyScale(ctx, sc, ink, t) {
+        const rad = (sc.angle * Math.PI) / 180;
+        const perp = rad + Math.PI / 2;
+        ctx.save();
+        ctx.strokeStyle = ink;
+        ctx.lineCap = "butt";
+        for (const bar of sc.bars) {
+          const pulse = t > 0 ? 1 + Math.sin(t * 2.4 + bar.phase) * 0.28 : 1;
+          const h = bar.h * pulse;
+          const bx = sc.x + Math.cos(rad) * bar.pos;
+          const by = sc.y + Math.sin(rad) * bar.pos;
+          ctx.lineWidth = bar.w;
+          ctx.beginPath();
+          ctx.moveTo(
+            toCanvasX(bx - Math.cos(perp) * (h / 2)),
+            toCanvasY(by - Math.sin(perp) * (h / 2))
+          );
+          ctx.lineTo(
+            toCanvasX(bx + Math.cos(perp) * (h / 2)),
+            toCanvasY(by + Math.sin(perp) * (h / 2))
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+
+      function renderScene(timeSec = 0) {
+        if (!scene) return;
+        const {
+          bg,
+          ink,
+          focusX,
+          focusY,
+          ribbons,
+          rings,
+          prisms,
+          orbitals,
+          scales,
+          coreR,
+          innerR,
+          freqHz,
+          seed,
+        } = scene;
+
+
+        // Фон
+        ctx.save();
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        ctx.restore();
+
+
+        // Інженерна сітка
+        drawGrid(ctx, bg);
+
+
+        // 1. Кінетичні стрічки
+        for (const r of ribbons) {
+          drawRibbon(ctx, r, timeSec);
+        }
+
+
+        // 2. Звукові резонансні кільця
+        for (const ring of rings) {
+          drawSoundWaveRing(ctx, ring, timeSec);
+        }
+
+
+        // 3. Оптичні призми
+        for (const p of prisms) {
+          drawGlassPrism(ctx, p, ink, bg, timeSec);
+        }
+
+
+        // 4. Орбітальні точки
+        for (const orb of orbitals) {
+          drawOrbitalDots(ctx, orb, ink, timeSec);
+        }
+
+
+        // 5. Частотні шкали
+        for (const sc of scales) {
+          drawFrequencyScale(ctx, sc, ink, timeSec);
+        }
+
+
+        // 6. Центральне ядро (подвійне коло з легким диханням)
+        const corePulse = timeSec > 0 ? 1 + Math.sin(timeSec * 2.0) * 0.08 : 1;
+        ctx.save();
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.arc(toCanvasX(focusX), toCanvasY(focusY), coreR * corePulse, 0, Math.PI * 2);
+        ctx.fill();
+
+
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(toCanvasX(focusX), toCanvasY(focusY), innerR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+
+        // 7. Технічне маркування внизу
+        ctx.save();
+        ctx.fillStyle = ink;
+        ctx.textBaseline = "bottom";
+
+
+        ctx.font = 'bold 14px "Courier New", monospace';
+        ctx.textAlign = "left";
+        ctx.fillText(`FREQ // ${freqHz}.0 Hz`, 28, LOGICAL_H - 20);
+
+
+        ctx.font = 'normal 14px "Courier New", monospace';
+        ctx.textAlign = "right";
+        ctx.fillText(`WAVEFORM #${seed % 10000}`, LOGICAL_W - 28, LOGICAL_H - 20);
+        ctx.restore();
+      }
+
+
+      // ============================================================
+      // 7. АДАПТИВНЕ МАСШТАБУВАННЯ (RETINA / DPR)
+      // ============================================================
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(LOGICAL_W * dpr);
+        const targetH = Math.round(LOGICAL_H * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderScene(isAnimating ? (performance.now() - animStartTime) / 1000 : 0);
+      }
+
+
+      // ============================================================
+      // 8. ОНОВЛЕННЯ UI ТА КЕРУВАННЯ
+      // ============================================================
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("opacity-0", "translate-y-2");
+        toastEl.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("opacity-100", "translate-y-0");
+          toastEl.classList.add("opacity-0", "translate-y-2");
+        }, 2000);
+      }
+
+
+      function updatePaletteButtonsUI() {
+        document.querySelectorAll(".pal-btn").forEach((btn) => {
+          const isActive = btn.dataset.palette === selectedPaletteMode;
+          if (isActive) {
+            btn.className =
+              "pal-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 bg-[#f4f0e6] text-[#141413] border-[#f4f0e6]";
+          } else {
+            btn.className =
+              "pal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5 bg-white/5 text-neutral-300 border-white/10 hover:bg-white/10";
+          }
+        });
+      }
+
+
+      function compose(seed) {
+        currentSeed = Math.abs(Math.floor(Number(seed))) || 1;
+        seedInput.value = currentSeed;
+        scene = buildScene(currentSeed);
+
+
+        canvasWrapper.style.backgroundColor = scene.bg;
+        statusPalette.textContent = `Палітра: ${scene.pal.name}`;
+        statusFreq.textContent = `FREQ // ${scene.freqHz}.0 Hz`;
+
+
+        animStartTime = performance.now();
+        renderScene(0);
+      }
+
+
+      function newArt() {
+        const nextSeed = Math.floor(Date.now() * Math.random() * 1000) % 1000000;
+        compose(nextSeed);
+      }
+
+
+      function savePng() {
+        const link = document.createElement("a");
+        link.download = `chromography-${currentSeed}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast(`Збережено: chromography-${currentSeed}.png`);
+      }
+
+
+      function copySeed() {
+        const temp = document.createElement("textarea");
+        temp.value = String(currentSeed);
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(`Seed ${currentSeed} скопійовано`);
+      }
+
+
+      function animLoop(now) {
+        if (!isAnimating) return;
+        const elapsed = (now - animStartTime) / 1000;
+        renderScene(elapsed);
+        rafId = requestAnimationFrame(animLoop);
+      }
+
+
+      function toggleAnimation() {
+        isAnimating = !isAnimating;
+        if (isAnimating) {
+          animStartTime = performance.now();
+          animIndicator.className = "w-2 h-2 rounded-full bg-[#00a878] animate-pulse";
+          animStateLabel.textContent = "УВІМК";
+          animStateLabel.className = "font-mono-tech text-[10px] uppercase tracking-wider text-[#00a878]";
+          rafId = requestAnimationFrame(animLoop);
+        } else {
+          if (rafId) cancelAnimationFrame(rafId);
+          animIndicator.className = "w-2 h-2 rounded-full bg-neutral-500";
+          animStateLabel.textContent = "ВИМК";
+          animStateLabel.className = "font-mono-tech text-[10px] uppercase tracking-wider text-neutral-400";
+          renderScene(0);
+        }
+      }
+
+
+      // ============================================================
+      // 9. СЛУХАЧІ ПОДІЙ
+      // ============================================================
+      document.getElementById("btnNewArt").addEventListener("click", newArt);
+      document.getElementById("btnSavePng").addEventListener("click", savePng);
+      document.getElementById("btnCopySeed").addEventListener("click", copySeed);
+      document.getElementById("btnToggleAnim").addEventListener("click", toggleAnimation);
+      canvas.addEventListener("click", newArt);
+
+
+      document.querySelectorAll(".pal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedPaletteMode = btn.dataset.palette;
+          updatePaletteButtonsUI();
+          compose(currentSeed);
+        });
+      });
+
+
+      seedInput.addEventListener("change", () => {
+        compose(seedInput.value);
+      });
+
+
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === seedInput) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          newArt();
+        } else if (e.key === "s" || e.key === "S" || e.key === "і" || e.key === "І") {
+          e.preventDefault();
+          savePng();
+        }
+      });
+
+
+      window.addEventListener("resize", resizeCanvas);
+
+
+      // Старт
+      updatePaletteButtonsUI();
+      compose(currentSeed);
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
+
