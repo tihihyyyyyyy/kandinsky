@@ -3,98 +3,390 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Кінетична хромографія · Генеративний арт</title>
+  <title>Кандинський · Інтерактивна генеративна виставка</title>
   <style>
+    :root {
+      --bg-page: #f5f2eb;
+      --bg-card: #ffffff;
+      --ink: #161412;
+      --muted: #5c5852;
+      --border: #dcd6c8;
+      --accent: #d4301c;
+      --accent-blue: #1d3f7a;
+      --accent-yellow: #f2bd22;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     body {
-      background-color: #121316;
-      color: #e4e2dd;
-      font-family: 'Courier New', Courier, monospace;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Georgia', serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Шапка в стилі Баухаус */
+    header {
+      border-bottom: 2px solid var(--ink);
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--bg-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bauhaus-logo {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .shape-tri {
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 18px solid var(--accent-yellow);
+    }
+
+    .shape-sq {
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+    }
+
+    .shape-cir {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+
+    /* Основний контейнер виставки */
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 36px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Рама картини */
+    .artwork-stage {
+      background: var(--bg-card);
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(22, 20, 18, 0.08);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
     }
-    .frame {
-      padding: 16px;
-      background: #1e2025;
-      border-radius: 6px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-      border: 1px solid #2e3138;
-      max-width: 100%;
+
+    .canvas-wrapper {
+      width: 100%;
+      border: 10px solid #1e1b18;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+      background: #efe8d6;
+      overflow: hidden;
     }
+
     canvas {
       display: block;
-      max-width: 100%;
+      width: 100%;
       height: auto;
-      background: #f4f1ea;
     }
-    .panel {
-      margin-top: 18px;
+
+    .artwork-caption {
+      width: 100%;
+      margin-top: 16px;
       display: flex;
-      gap: 14px;
+      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
+      font-size: 14px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
     }
-    button {
-      background: #262930;
-      color: #f4f1ea;
-      border: 1px solid #3f4450;
-      padding: 10px 20px;
-      font-family: inherit;
-      font-size: 13px;
-      letter-spacing: 0.5px;
+
+    /* Бічна панель керування */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 22px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-weight: normal;
       text-transform: uppercase;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: all 0.2s ease;
+      letter-spacing: 1px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    button:hover {
-      background: #ff5533;
-      border-color: #ff5533;
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--ink);
+      background: var(--bg-page);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .seed-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--ink);
       color: #fff;
     }
-    button:active {
-      transform: scale(0.97);
+
+    .btn-small {
+      width: auto;
+      margin-bottom: 0;
+      padding: 10px 14px;
     }
-    .info {
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .manifesto p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .shortcuts {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 12px;
-      color: #8b8e96;
+      color: var(--muted);
+      background: var(--bg-page);
+      padding: 10px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
     }
   </style>
 </head>
 <body>
 
-  <div class="frame">
-    <canvas id="canvas" width="1100" height="760"></canvas>
-  </div>
+  <header>
+    <div class="brand">
+      <div class="bauhaus-logo" aria-hidden="true">
+        <div class="shape-tri"></div>
+        <div class="shape-sq"></div>
+        <div class="shape-cir"></div>
+      </div>
+      <div>
+        <h1>Кандинський · Генеративна студія</h1>
+        <div class="subtitle">Алгоритмічний абстракціонізм у браузері</div>
+      </div>
+    </div>
+    <div class="subtitle">Колекція № 2026 · HTML5 Canvas</div>
+  </header>
 
-  <div class="panel">
-    <button onclick="generate()">Нова частота (Пробіл)</button>
-    <button onclick="download()">Експорт PNG (S)</button>
-    <span class="info">[Пробіл] — генерація · [S] — зберегти</span>
-  </div>
+  <main>
+    <!-- Полотно -->
+    <section class="artwork-stage">
+      <div class="canvas-wrapper">
+        <canvas id="art" width="1100" height="760"></canvas>
+      </div>
+      <div class="artwork-caption">
+        <span id="captionTitle"><em>Без назви (Композиція)</em></span>
+        <span id="captionMeta">1100 × 760 px · Цифрова графіка</span>
+      </div>
+    </section>
+
+    <!-- Панель керування -->
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Майстерня</h2>
+
+        <button class="btn" onclick="generateRandom()">Створити нову картину</button>
+        <button class="btn btn-secondary" onclick="saveImage()">Завантажити полотно (PNG)</button>
+
+        <div class="control-group" style="margin-top: 16px;">
+          <label for="paletteSelect">Колірна палітра:</label>
+          <select id="paletteSelect" onchange="regenerateCurrent()">
+            <option value="classic">Баухаус Класика (Оригінал)</option>
+            <option value="pastel">Акварель та Пастель</option>
+            <option value="bauhaus">Суворий Супрематизм</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="seedInput">Номер композиції (Seed):</label>
+          <div class="seed-row">
+            <input type="number" id="seedInput" min="1" max="999999" placeholder="Напр. 427">
+            <button class="btn btn-secondary btn-small" onclick="generateFromInput()">OK</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="animateToggle">
+            <span>Плавне малювання крок за кроком</span>
+          </label>
+        </div>
+
+        <div class="shortcuts">
+          <strong>Гарячі клавіші:</strong><br>
+          [Пробіл] — нова композиція<br>
+          [S] — зберегти зображення у PNG
+        </div>
+      </div>
+
+      <div class="card manifesto">
+        <h2>Про ідею</h2>
+        <p>
+          Кожна картина створюється математично в реальному часі на основі теорії форми та кольору Василя Кандинського: точка, лінія, площина та концентричні кола.
+        </p>
+        <p>
+          Введіть будь-який номер композиції, щоб відтворити конкретний твір або поділитися ним з друзями.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Алгоритмічне мистецтво · Створено на HTML5 & JavaScript для GitHub Pages
+  </footer>
 
   <script>
-    const canvas = document.getElementById('canvas');
+    const canvas = document.getElementById('art');
     const ctx = canvas.getContext('2d');
     const W = 1100;
     const H = 760;
 
-    // Концептуальні палітри: «Баухаус Неон», «Японський вініл», «Сонячне затемнення»
-    const PALETTES = [
-      { bg: "#f4f0e6", ink: "#141413", colors: ["#ff4d29", "#0066ff", "#ffb800", "#00a878", "#8f39ff"] },
-      { bg: "#eceae4", ink: "#191b24", colors: ["#e63946", "#1d3557", "#457b9d", "#f4a261", "#2a9d8f"] },
-      { bg: "#f7f3eb", ink: "#1b1817", colors: ["#d90429", "#ff9f1c", "#2ec4b6", "#3a0ca3", "#f72585"] }
-    ];
+    const PALETTES = {
+      classic: {
+        bg: ["#efe8d6", "#e7ddc4", "#f3efe4", "#d9d4c3", "#c9d3d6"],
+        pal: ["#1d3f7a", "#d4301c", "#f2bd22", "#2f7d5c", "#7b4a9c", "#e88aa6", "#e26b1b", "#3aa3c9"],
+        ink: "#15120f"
+      },
+      pastel: {
+        bg: ["#f7f3eb", "#ede6d8", "#e6eceb", "#f2e8e4"],
+        pal: ["#5b84b1", "#fc766a", "#f3c65f", "#6b9e78", "#9b72aa", "#e5989b", "#64a6bd"],
+        ink: "#231f20"
+      },
+      bauhaus: {
+        bg: ["#f4f1ea", "#e8e3d5", "#ded9cc"],
+        pal: ["#d62828", "#003049", "#f77f00", "#fcbf49", "#2b2d42"],
+        ink: "#111111"
+      }
+    };
 
+    let currentSeed = 101;
+    let animationTimers = [];
+
+    // Генератор псевдовипадкових чисел (Mulberry32)
     let rand = Math.random;
     function setSeed(seed) {
       let a = seed >>> 0;
@@ -107,246 +399,245 @@
     }
 
     const uniform = (min, max) => rand() * (max - min) + min;
-    const randint = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
-    const choice = (arr) => arr[Math.floor(rand() * arr.length)];
-
-    // 1. Текстура зернистого паперу
-    function drawPaperGrain() {
-      const imgData = ctx.getImageData(0, 0, W, H);
-      const data = imgData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const grain = (rand() - 0.5) * 18;
-        data[i] = Math.min(255, Math.max(0, data[i] + grain));
-        data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + grain));
-        data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + grain));
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    // 2. Модульоване звукове кільце (хвиля по колу)
-    function drawSoundWaveRing(cx, cy, baseR, amp, freq, color, width) {
-      ctx.beginPath();
-      const steps = 360;
-      for (let i = 0; i <= steps; i++) {
-        const angle = (i * Math.PI * 2) / steps;
-        const r = baseR + Math.sin(angle * freq) * amp * Math.cos(angle * 2);
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-
-    // 3. Оптична призма з ефектом змішування кольорів (Multiply)
-    function drawGlassPrism(x, y, size, angle, color, ink) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((angle * Math.PI) / 180);
-
-      // Ефект накладання фарб як у шовкографії
-      ctx.globalCompositeOperation = "multiply";
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.85;
-
-      const sides = choice([3, 4, 5, 6]);
-      ctx.beginPath();
-      for (let i = 0; i < sides; i++) {
-        const a = (i * Math.PI * 2) / sides;
-        const px = Math.cos(a) * size;
-        const py = Math.sin(a) * size;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      // Тонкий технічний контур поверх
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 4. Акустичний штрих-код / частотна шкала
-    function drawFrequencyScale(x, y, length, angle, ink) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((angle * Math.PI) / 180);
-      ctx.strokeStyle = ink;
-
-      let pos = 0;
-      while (pos < length) {
-        const h = randint(6, 36);
-        const w = choice([1, 2, 4]);
-        ctx.lineWidth = w;
-        ctx.beginPath();
-        ctx.moveTo(pos, -h / 2);
-        ctx.lineTo(pos, h / 2);
-        ctx.stroke();
-        pos += randint(5, 14);
-      }
-      ctx.restore();
-    }
-
-    // 5. Орбітальна перфорація (точки по дузі)
-    function drawOrbitalDots(cx, cy, r, startDeg, endDeg, count, color) {
-      ctx.fillStyle = color;
-      for (let i = 0; i < count; i++) {
-        const t = i / (count - 1);
-        const a = ((startDeg + t * (endDeg - startDeg)) * Math.PI) / 180;
-        const dotR = 2 + Math.sin(t * Math.PI) * 5; // плавне збільшення до центру дуги
-        ctx.beginPath();
-        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, dotR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 6. Кінетична стрічка (паралельні лінії з градієнтом)
-    function drawRibbon(x1, y1, x2, y2, count, spacing, color) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len = Math.hypot(dx, dy);
-      const nx = -dy / len;
-      const ny = dx / len;
-
-      for (let i = 0; i < count; i++) {
-        const offset = (i - count / 2) * spacing;
-        ctx.beginPath();
-        ctx.moveTo(x1 + nx * offset, y1 + ny * offset);
-        ctx.lineTo(x2 + nx * offset, y2 + ny * offset);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(1, 4 - i * 0.4);
-        ctx.stroke();
-      }
-    }
-
-    function compose(seed) {
-      setSeed(seed);
-      const pal = choice(PALETTES);
-
-      // Фон
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = pal.bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // Тонка інженерна сітка на задньому плані
-      ctx.strokeStyle = "rgba(20, 20, 19, 0.06)";
-      ctx.lineWidth = 1;
-      const step = 40;
-      for (let x = step; x < W; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      }
-      for (let y = step; y < H; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-
-      // 1. Фокусні координати композиції (правило третин)
-      const focusX = uniform(W * 0.3, W * 0.7);
-      const focusY = uniform(H * 0.3, H * 0.7);
-
-      // 2. Кінетичні стрічки через полотно
-      for (let i = 0; i < randint(2, 3); i++) {
-        drawRibbon(
-          uniform(50, W - 50), uniform(50, H - 50),
-          uniform(50, W - 50), uniform(50, H - 50),
-          randint(5, 9), randint(5, 8), choice(pal.colors)
-        );
-      }
-
-      // 3. Звукові резонансні кільця навколо фокусу
-      const rings = randint(3, 6);
-      for (let i = 0; i < rings; i++) {
-        drawSoundWaveRing(
-          focusX + uniform(-30, 30),
-          focusY + uniform(-30, 30),
-          80 + i * randint(32, 48),
-          uniform(6, 22),
-          randint(3, 8),
-          i % 2 === 0 ? pal.ink : choice(pal.colors),
-          uniform(1.2, 3)
-        );
-      }
-
-      // 4. Скляні призми з перетином кольорів
-      const prismCount = randint(5, 8);
-      for (let i = 0; i < prismCount; i++) {
-        drawGlassPrism(
-          uniform(150, W - 150),
-          uniform(130, H - 130),
-          randint(45, 115),
-          randint(0, 360),
-          choice(pal.colors),
-          pal.ink
-        );
-      }
-
-      // 5. Орбітальні точки та частотні шкали
-      for (let i = 0; i < randint(2, 4); i++) {
-        drawOrbitalDots(
-          focusX, focusY,
-          randint(140, 310),
-          randint(0, 180),
-          randint(200, 340),
-          randint(14, 24),
-          pal.ink
-        );
-      }
-
-      for (let i = 0; i < randint(2, 3); i++) {
-        drawFrequencyScale(
-          uniform(120, W - 250),
-          uniform(120, H - 120),
-          randint(140, 280),
-          choice([0, 45, 90, -45]),
-          pal.ink
-        );
-      }
-
-      // 6. Центральне ядро (контрастний акцент)
-      ctx.beginPath();
-      ctx.arc(focusX, focusY, randint(14, 26), 0, Math.PI * 2);
-      ctx.fillStyle = pal.ink;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(focusX, focusY, randint(4, 9), 0, Math.PI * 2);
-      ctx.fillStyle = pal.bg;
-      ctx.fill();
-
-      // 7. Технічне маркування по краях
-      ctx.fillStyle = pal.ink;
-      ctx.font = "12px 'Courier New', monospace";
-      const freqHz = (seed % 880 + 110).toFixed(1);
-      ctx.fillText(`FREQ // ${freqHz} Hz`, 28, H - 24);
-      ctx.fillText(`WAVEFORM #${seed % 10000}`, W - 165, H - 24);
-
-      // 8. Додаємо текстуру паперу поверх усього
-      drawPaperGrain();
-    }
-
-    function generate() {
-      compose(Date.now() % 1000000);
-    }
-
-    function download() {
+const randint = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
+const choice = (arr) => arr[Math.floor(rand() * arr.length)];
+function sample(arr, k) {
+const copy = [...arr];
+for (let i = copy.length - 1; i > 0; i--) {
+const j = Math.floor(rand() * (i + 1));
+[copy[i], copy[j]] = [copy[j], copy[i]];
+}
+return copy.slice(0, k);
+}
+const toScreenX = (x) => W / 2 + x;
+const toScreenY = (y) => H / 2 - y;
+function rot(px, py, cx, cy, a) {
+const r = a * Math.PI / 180;
+return [
+cx + px * Math.cos(r) - py * Math.sin(r),
+cy + px * Math.sin(r) + py * Math.cos(r)
+];
+}
+function poly(pts, fill, edge = null, w = 1) {
+ctx.beginPath();
+ctx.moveTo(toScreenX(pts[0][0]), toScreenY(pts[0][1]));
+for (let i = 1; i < pts.length; i++) {
+ctx.lineTo(toScreenX(pts[i][0]), toScreenY(pts[i][1]));
+}
+ctx.closePath();
+ctx.fillStyle = fill;
+ctx.fill();
+if (w > 0) {
+ctx.lineWidth = w;
+ctx.strokeStyle = edge || fill;
+ctx.stroke();
+}
+}
+function disc(x, y, r, fill, edge = null, w = 1) {
+ctx.beginPath();
+ctx.arc(toScreenX(x), toScreenY(y), r, 0, Math.PI * 2);
+ctx.fillStyle = fill;
+ctx.fill();
+if (w > 0) {
+ctx.lineWidth = w;
+ctx.strokeStyle = edge || fill;
+ctx.stroke();
+}
+}
+function rings(x, y, r, cols, ink) {
+cols.forEach((c, i) => {
+disc(x, y, r * (1 - i / cols.length), c, i === 0 ? ink : null, 2);
+});
+}
+function triangle(x, y, s, a, fill, edge) {
+const rawPts = [
+[-s, -s * 0.6],
+[s, -s * 0.6],
+[uniform(-s, s) * 0.5, s * 1.1]
+];
+const pts = rawPts.map(([px, py]) => rot(px, py, x, y, a));
+poly(pts, fill, edge, 2);
+}
+function line(x, y, length, a, w, col) {
+const rad = a * Math.PI / 180;
+const x2 = x + length * Math.cos(rad);
+const y2 = y + length * Math.sin(rad);
+ctx.beginPath();
+ctx.moveTo(toScreenX(x), toScreenY(y));
+ctx.lineTo(toScreenX(x2), toScreenY(y2));
+ctx.lineWidth = w;
+ctx.strokeStyle = col;
+ctx.lineCap = "butt";
+ctx.stroke();
+}
+function arc(x, y, r, start, extent, w, col) {
+const startRad = -start * Math.PI / 180;
+const endRad = -(start + extent) * Math.PI / 180;
+ctx.beginPath();
+ctx.arc(toScreenX(x), toScreenY(y), r, startRad, endRad, extent > 0);
+ctx.lineWidth = w;
+ctx.strokeStyle = col;
+ctx.stroke();
+}
+function checker(x, y, n, s, a, c1, c2, ink) {
+for (let i = 0; i < n; i++) {
+for (let j = 0; j < n; j++) {
+const ox = (i - n / 2) * s;
+const oy = (j - n / 2) * s;
+const corners = [[0, 0], [s, 0], [s, s], [0, s]];
+const sq = corners.map(([dx, dy]) => rot(ox + dx, oy + dy, x, y, a));
+poly(sq, (i + j) % 2 === 0 ? c1 : c2, ink, 1);
+}
+}
+}
+function zigzag(x, y, n, step, a, col) {
+let cx = x;
+let cy = y;
+ctx.beginPath();
+ctx.moveTo(toScreenX(cx), toScreenY(cy));
+for (let i = 0; i < n; i++) {
+const heading = a + (i % 2 !== 0 ? 35 : -35);
+const rad = heading * Math.PI / 180;
+cx += step * Math.cos(rad);
+cy += step * Math.sin(rad);
+ctx.lineTo(toScreenX(cx), toScreenY(cy));
+}
+ctx.lineWidth = 3;
+ctx.strokeStyle = col;
+ctx.lineJoin = "miter";
+ctx.stroke();
+}
+const spot = () => [uniform(-W / 2 + 90, W / 2 - 90), uniform(-H / 2 + 90, H / 2 - 90)];
+function clearAnimations() {
+animationTimers.forEach(id => clearTimeout(id));
+animationTimers = [];
+}
+function compose(seed) {
+clearAnimations();
+currentSeed = seed;
+document.getElementById('seedInput').value = seed;
+const themeKey = document.getElementById('paletteSelect').value;
+const theme = PALETTES[themeKey];
+const BG = theme.bg;
+const PAL = theme.pal;
+const INK = theme.ink;
+const animate = document.getElementById('animateToggle').checked;
+setSeed(seed);
+// Збираємо чергу кроків малювання (щоб підтримувати як миттєвий рендер, так і анімацію)
+const steps = [];
+const bgColor = choice(BG);
+steps.push(() => {
+ctx.clearRect(0, 0, W, H);
+ctx.fillStyle = bgColor;
+ctx.fillRect(0, 0, W, H);
+});
+// 1. Шаховий фрагмент
+const [cx, cy] = spot();
+const chN = randint(4, 6), chS = randint(22, 32), chA = randint(-40, 40), chC = choice(PAL);
+steps.push(() => checker(cx, cy, chN, chS, chA, chC, "#f5f1e6", INK));
+// Великі концентричні кола
+const ringCount = randint(2, 3);
+for (let i = 0; i < ringCount; i++) {
+const [x, y] = spot();
+const cols = sample(PAL, randint(3, 5));
+const r = randint(90, 175);
+steps.push(() => rings(x, y, r, cols, INK));
+}
+// Середні диски
+const discCount = randint(5, 9);
+for (let i = 0; i < discCount; i++) {
+const [x, y] = spot();
+const r = randint(8, 28);
+const col = choice(PAL);
+steps.push(() => disc(x, y, r, col, INK, 2));
+}
+// 2. Трикутники та дуги
+const triCount = randint(3, 5);
+for (let i = 0; i < triCount; i++) {
+const [x, y] = spot();
+const s = randint(35, 80), a = randint(0, 360), col = choice(PAL);
+steps.push(() => triangle(x, y, s, a, col, INK));
+}
+const arcCount = randint(2, 4);
+const arcPalette = [...PAL, INK];
+for (let i = 0; i < arcCount; i++) {
+const [x, y] = spot();
+const r = randint(60, 150), st = randint(0, 360), ex = randint(90, 200), w = randint(5, 12), col = choice(arcPalette);
+steps.push(() => arc(x, y, r, st, ex, w, col));
+}
+// 3. Графічний каркас
+const lineCount = randint(4, 7);
+for (let i = 0; i < lineCount; i++) {
+const [x, y] = spot();
+const len = randint(250, 650), a = randint(0, 180), w = choice([2, 3, 4, 6]);
+const col = rand() < 0.75 ? INK : choice(PAL);
+steps.push(() => line(x, y, len, a, w, col));
+}
+const [fx, fy] = spot();
+const fanCount = randint(5, 9);
+for (let k = 0; k < fanCount; k++) {
+const len = randint(160, 330), a = randint(20, 70) + k * 6;
+steps.push(() => line(fx, fy, len, a, 1, INK));
+}
+for (let i = 0; i < 2; i++) {
+const [x, y] = spot();
+const n = randint(6, 10), st = randint(24, 40), a = randint(0, 360);
+steps.push(() => zigzag(x, y, n, st, a, INK));
+}
+// 4. Дрібні акценти
+const dotCount = randint(10, 18);
+for (let i = 0; i < dotCount; i++) {
+const [x, y] = spot();
+const r = randint(2, 6);
+steps.push(() => disc(x, y, r, INK));
+}
+// Підпис на полотні
+steps.push(() => {
+ctx.fillStyle = INK;
+ctx.font = "italic 15px Georgia, serif";
+ctx.fillText(Композиція №${seed}, 24, H - 18);
+});
+// Оновлюємо підпис під рамою
+document.getElementById('captionTitle').innerHTML = <em>Композиція №${seed}</em>;
+// Виконання кроків
+if (!animate) {
+steps.forEach(fn => fn());
+} else {
+steps.forEach((fn, idx) => {
+const timer = setTimeout(fn, idx * 45);
+animationTimers.push(timer);
+});
+}
+}
+function generateRandom() {
+const seed = Math.floor(Math.random() * 999999) + 1;
+compose(seed);
+}
+function regenerateCurrent() {
+compose(currentSeed);
+}
+function generateFromInput() {
+const val = parseInt(document.getElementById('seedInput').value, 10);
+if (!isNaN(val) && val > 0) {
+compose(val);
+} else {
+generateRandom();
+}
+}
+function saveImage() {
 const link = document.createElement('a');
-link.download = chromography-${Date.now() % 10000}.png;
+link.download = kandinsky-composition-${currentSeed}.png;
 link.href = canvas.toDataURL('image/png');
 link.click();
 }
 window.addEventListener('keydown', (e) => {
+if (document.activeElement.tagName === 'INPUT') return;
 if (e.code === 'Space') {
 e.preventDefault();
-generate();
+generateRandom();
 } else if (e.key.toLowerCase() === 's') {
-download();
+saveImage();
 }
 });
-generate();
+// Запуск першої композиції
+generateRandom();
