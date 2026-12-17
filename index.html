@@ -1,129 +1,352 @@
-import math
-import random
-import time
-import turtle
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кінетична хромографія · Генеративний арт</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #121316;
+      color: #e4e2dd;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .frame {
+      padding: 16px;
+      background: #1e2025;
+      border-radius: 6px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      border: 1px solid #2e3138;
+      max-width: 100%;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #f4f1ea;
+    }
+    .panel {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: #262930;
+      color: #f4f1ea;
+      border: 1px solid #3f4450;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #ff5533;
+      border-color: #ff5533;
+      color: #fff;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .info {
+      font-size: 12px;
+      color: #8b8e96;
+    }
+  </style>
+</head>
+<body>
 
-W, H = 1100, 760
-BG = ["#efe8d6", "#e7ddc4", "#f3efe4", "#d9d4c3", "#c9d3d6"]
-PAL = ["#1d3f7a", "#d4301c", "#f2bd22", "#2f7d5c", "#7b4a9c", "#e88aa6", "#e26b1b", "#3aa3c9"]
-INK = "#15120f"
+  <div class="frame">
+    <canvas id="canvas" width="1100" height="760"></canvas>
+  </div>
 
-screen = turtle.Screen()
-screen.setup(W, H)
-screen.title("Кандинський · генеративна композиція")
-screen.tracer(0)
-t = turtle.Turtle()
-t.hideturtle()
-t.speed(0)
+  <div class="panel">
+    <button onclick="generate()">Нова частота (Пробіл)</button>
+    <button onclick="download()">Експорт PNG (S)</button>
+    <span class="info">[Пробіл] — генерація · [S] — зберегти</span>
+  </div>
 
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1100;
+    const H = 760;
 
-def go(x, y):
-    t.penup(); t.goto(x, y); t.pendown()
+    // Концептуальні палітри: «Баухаус Неон», «Японський вініл», «Сонячне затемнення»
+    const PALETTES = [
+      { bg: "#f4f0e6", ink: "#141413", colors: ["#ff4d29", "#0066ff", "#ffb800", "#00a878", "#8f39ff"] },
+      { bg: "#eceae4", ink: "#191b24", colors: ["#e63946", "#1d3557", "#457b9d", "#f4a261", "#2a9d8f"] },
+      { bg: "#f7f3eb", ink: "#1b1817", colors: ["#d90429", "#ff9f1c", "#2ec4b6", "#3a0ca3", "#f72585"] }
+    ];
 
+    let rand = Math.random;
+    function setSeed(seed) {
+      let a = seed >>> 0;
+      rand = function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
 
-def rot(px, py, cx, cy, a):
-    r = math.radians(a)
-    return (cx + px * math.cos(r) - py * math.sin(r), cy + px * math.sin(r) + py * math.cos(r))
+    const uniform = (min, max) => rand() * (max - min) + min;
+    const randint = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
+    const choice = (arr) => arr[Math.floor(rand() * arr.length)];
 
+    // 1. Текстура зернистого паперу
+    function drawPaperGrain() {
+      const imgData = ctx.getImageData(0, 0, W, H);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const grain = (rand() - 0.5) * 18;
+        data[i] = Math.min(255, Math.max(0, data[i] + grain));
+        data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + grain));
+        data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + grain));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
 
-def poly(pts, fill, edge=None, w=1):
-    t.pensize(w); t.pencolor(edge or fill); t.fillcolor(fill)
-    go(*pts[0]); t.begin_fill()
-    for p in pts[1:]:
-        t.goto(p)
-    t.goto(pts[0]); t.end_fill()
+    // 2. Модульоване звукове кільце (хвиля по колу)
+    function drawSoundWaveRing(cx, cy, baseR, amp, freq, color, width) {
+      ctx.beginPath();
+      const steps = 360;
+      for (let i = 0; i <= steps; i++) {
+        const angle = (i * Math.PI * 2) / steps;
+        const r = baseR + Math.sin(angle * freq) * amp * Math.cos(angle * 2);
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
 
+    // 3. Оптична призма з ефектом змішування кольорів (Multiply)
+    function drawGlassPrism(x, y, size, angle, color, ink) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((angle * Math.PI) / 180);
 
-def disc(x, y, r, fill, edge=None, w=1):
-    t.pensize(w); t.pencolor(edge or fill); t.fillcolor(fill)
-    go(x, y - r); t.setheading(0); t.begin_fill(); t.circle(r); t.end_fill()
+      // Ефект накладання фарб як у шовкографії
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.85;
 
+      const sides = choice([3, 4, 5, 6]);
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = (i * Math.PI * 2) / sides;
+        const px = Math.cos(a) * size;
+        const py = Math.sin(a) * size;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
 
-def rings(x, y, r, cols):
-    """Концентричні кола, як у «Кількох колах»."""
-    for i, c in enumerate(cols):
-        disc(x, y, r * (1 - i / len(cols)), c, INK if i == 0 else None, 2)
+      // Тонкий технічний контур поверх
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
 
+    // 4. Акустичний штрих-код / частотна шкала
+    function drawFrequencyScale(x, y, length, angle, ink) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((angle * Math.PI) / 180);
+      ctx.strokeStyle = ink;
 
-def triangle(x, y, s, a, fill, edge=INK):
-    pts = [rot(px, py, x, y, a) for px, py in [(-s, -s * .6), (s, -s * .6), (random.uniform(-s, s) * .5, s * 1.1)]]
-    poly(pts, fill, edge, 2)
+      let pos = 0;
+      while (pos < length) {
+        const h = randint(6, 36);
+        const w = choice([1, 2, 4]);
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(pos, -h / 2);
+        ctx.lineTo(pos, h / 2);
+        ctx.stroke();
+        pos += randint(5, 14);
+      }
+      ctx.restore();
+    }
 
+    // 5. Орбітальна перфорація (точки по дузі)
+    function drawOrbitalDots(cx, cy, r, startDeg, endDeg, count, color) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const a = ((startDeg + t * (endDeg - startDeg)) * Math.PI) / 180;
+        const dotR = 2 + Math.sin(t * Math.PI) * 5; // плавне збільшення до центру дуги
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
-def line(x, y, length, a, w, col):
-    t.pensize(w); t.pencolor(col); go(x, y); t.setheading(a); t.forward(length)
+    // 6. Кінетична стрічка (паралельні лінії з градієнтом)
+    function drawRibbon(x1, y1, x2, y2, count, spacing, color) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const nx = -dy / len;
+      const ny = dx / len;
 
+      for (let i = 0; i < count; i++) {
+        const offset = (i - count / 2) * spacing;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * offset, y1 + ny * offset);
+        ctx.lineTo(x2 + nx * offset, y2 + ny * offset);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, 4 - i * 0.4);
+        ctx.stroke();
+      }
+    }
 
-def arc(x, y, r, start, extent, w, col):
-    t.pensize(w); t.pencolor(col); go(x + r, y); t.setheading(start + 90); t.circle(r, extent)
+    function compose(seed) {
+      setSeed(seed);
+      const pal = choice(PALETTES);
 
+      // Фон
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
 
-def checker(x, y, n, s, a, c1, c2):
-    for i in range(n):
-        for j in range(n):
-            ox, oy = (i - n / 2) * s, (j - n / 2) * s
-            sq = [rot(ox + dx, oy + dy, x, y, a) for dx, dy in [(0, 0), (s, 0), (s, s), (0, s)]]
-            poly(sq, c1 if (i + j) % 2 == 0 else c2, INK, 1)
+      // Тонка інженерна сітка на задньому плані
+      ctx.strokeStyle = "rgba(20, 20, 19, 0.06)";
+      ctx.lineWidth = 1;
+      const step = 40;
+      for (let x = step; x < W; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = step; y < H; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
 
+      // 1. Фокусні координати композиції (правило третин)
+      const focusX = uniform(W * 0.3, W * 0.7);
+      const focusY = uniform(H * 0.3, H * 0.7);
 
-def zigzag(x, y, n, step, a, col):
-    t.pensize(3); t.pencolor(col); go(x, y)
-    for i in range(n):
-        t.setheading(a + (35 if i % 2 else -35)); t.forward(step)
+      // 2. Кінетичні стрічки через полотно
+      for (let i = 0; i < randint(2, 3); i++) {
+        drawRibbon(
+          uniform(50, W - 50), uniform(50, H - 50),
+          uniform(50, W - 50), uniform(50, H - 50),
+          randint(5, 9), randint(5, 8), choice(pal.colors)
+        );
+      }
 
+      // 3. Звукові резонансні кільця навколо фокусу
+      const rings = randint(3, 6);
+      for (let i = 0; i < rings; i++) {
+        drawSoundWaveRing(
+          focusX + uniform(-30, 30),
+          focusY + uniform(-30, 30),
+          80 + i * randint(32, 48),
+          uniform(6, 22),
+          randint(3, 8),
+          i % 2 === 0 ? pal.ink : choice(pal.colors),
+          uniform(1.2, 3)
+        );
+      }
 
-def spot():
-    return random.uniform(-W / 2 + 90, W / 2 - 90), random.uniform(-H / 2 + 90, H / 2 - 90)
+      // 4. Скляні призми з перетином кольорів
+      const prismCount = randint(5, 8);
+      for (let i = 0; i < prismCount; i++) {
+        drawGlassPrism(
+          uniform(150, W - 150),
+          uniform(130, H - 130),
+          randint(45, 115),
+          randint(0, 360),
+          choice(pal.colors),
+          pal.ink
+        );
+      }
 
+      // 5. Орбітальні точки та частотні шкали
+      for (let i = 0; i < randint(2, 4); i++) {
+        drawOrbitalDots(
+          focusX, focusY,
+          randint(140, 310),
+          randint(0, 180),
+          randint(200, 340),
+          randint(14, 24),
+          pal.ink
+        );
+      }
 
-def compose(seed):
-    random.seed(seed)
-    t.clear()
-    screen.bgcolor(random.choice(BG))
-    # 1. Фон: шаховий фрагмент і великі кола
-    checker(*spot(), random.randint(4, 6), random.randint(22, 32), random.randint(-40, 40),
-            random.choice(PAL), "#f5f1e6")
-    for _ in range(random.randint(2, 3)):
-        x, y = spot(); cols = random.sample(PAL, random.randint(3, 5))
-        rings(x, y, random.randint(90, 175), cols)
-    for _ in range(random.randint(5, 9)):
-        x, y = spot(); disc(x, y, random.randint(8, 28), random.choice(PAL), INK, 2)
-    # 2. Трикутники та дуги
-    for _ in range(random.randint(3, 5)):
-        x, y = spot(); triangle(x, y, random.randint(35, 80), random.randint(0, 360), random.choice(PAL))
-    for _ in range(random.randint(2, 4)):
-        x, y = spot(); arc(x, y, random.randint(60, 150), random.randint(0, 360), random.randint(90, 200),
-                           random.randint(5, 12), random.choice(PAL + [INK]))
-    # 3. Графічний каркас: довгі прямі, віяло променів, зигзаги
-    for _ in range(random.randint(4, 7)):
-        x, y = spot(); line(x, y, random.randint(250, 650), random.randint(0, 180),
-                            random.choice([2, 3, 4, 6]), INK if random.random() < .75 else random.choice(PAL))
-    fx, fy = spot()
-    for k in range(random.randint(5, 9)):
-        line(fx, fy, random.randint(160, 330), random.randint(20, 70) + k * 6, 1, INK)
-    for _ in range(2):
-        x, y = spot(); zigzag(x, y, random.randint(6, 10), random.randint(24, 40), random.randint(0, 360), INK)
-    # 4. Дрібні акценти
-    for _ in range(random.randint(10, 18)):
-        x, y = spot(); disc(x, y, random.randint(2, 6), INK)
-    t.pencolor(INK)
-    go(-W / 2 + 24, -H / 2 + 18)
-    t.write(f"Композиція №{seed % 1000}", font=("Georgia", 11, "italic"))
-    screen.update()
+      for (let i = 0; i < randint(2, 3); i++) {
+        drawFrequencyScale(
+          uniform(120, W - 250),
+          uniform(120, H - 120),
+          randint(140, 280),
+          choice([0, 45, 90, -45]),
+          pal.ink
+        );
+      }
 
+      // 6. Центральне ядро (контрастний акцент)
+      ctx.beginPath();
+      ctx.arc(focusX, focusY, randint(14, 26), 0, Math.PI * 2);
+      ctx.fillStyle = pal.ink;
+      ctx.fill();
 
-def new():
-    compose(int(time.time() * 1000) % 1_000_000)
+      ctx.beginPath();
+      ctx.arc(focusX, focusY, randint(4, 9), 0, Math.PI * 2);
+      ctx.fillStyle = pal.bg;
+      ctx.fill();
 
+      // 7. Технічне маркування по краях
+      ctx.fillStyle = pal.ink;
+      ctx.font = "12px 'Courier New', monospace";
+      const freqHz = (seed % 880 + 110).toFixed(1);
+      ctx.fillText(`FREQ // ${freqHz} Hz`, 28, H - 24);
+      ctx.fillText(`WAVEFORM #${seed % 10000}`, W - 165, H - 24);
 
-def save():
-    screen.getcanvas().postscript(file="kandinsky.eps")
-    print("Збережено: kandinsky.eps")
+      // 8. Додаємо текстуру паперу поверх усього
+      drawPaperGrain();
+    }
 
+    function generate() {
+      compose(Date.now() % 1000000);
+    }
 
-screen.listen()
-screen.onkey(new, "space")
-screen.onkey(save, "s")
-screen.onkey(screen.bye, "q")
-new()
-screen.mainloop()
+    function download() {
+const link = document.createElement('a');
+link.download = chromography-${Date.now() % 10000}.png;
+link.href = canvas.toDataURL('image/png');
+link.click();
+}
+window.addEventListener('keydown', (e) => {
+if (e.code === 'Space') {
+e.preventDefault();
+generate();
+} else if (e.key.toLowerCase() === 's') {
+download();
+}
+});
+generate();
